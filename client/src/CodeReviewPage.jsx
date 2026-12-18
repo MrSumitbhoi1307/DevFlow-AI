@@ -5,6 +5,7 @@ import './CodeReviewPage.css'
 function CodeReviewPage() {
   const { request } = useAuth()
   const [language, setLanguage] = useState('javascript')
+  const [reviewer, setReviewer] = useState('rule-based')
   const [title, setTitle] = useState('')
   const [code, setCode] = useState('')
   const [result, setResult] = useState(null)
@@ -35,7 +36,7 @@ function CodeReviewPage() {
     setResult(null)
     setReviewing(true)
     try {
-      const review = await request('/api/code-review', {
+      const review = await request(reviewer === 'ai' ? '/api/ai/code-review' : '/api/code-review', {
         method: 'POST',
         body: { language, ...(title.trim() ? { title: title.trim() } : {}), code },
       })
@@ -64,9 +65,11 @@ function CodeReviewPage() {
         <div>
           <p className="eyebrow">DEVELOPER TOOLS</p>
           <h1 id="code-review-title">Code Review</h1>
-          <p>Deterministic checks for common code patterns. Submitted code is analyzed but never executed.</p>
+          <p>{reviewer === 'ai'
+            ? 'AI review sends your code to Google Gemini for analysis. It is never executed.'
+            : 'Deterministic checks for common code patterns. Submitted code is analyzed but never executed.'}</p>
         </div>
-        <span className="code-review-label">Rule-based review (no AI model)</span>
+        <span className="code-review-label">{reviewer === 'ai' ? 'AI review (Gemini)' : 'Rule-based review (no AI model)'}</span>
       </header>
 
       {error && <p className="code-review-error" role="alert">{error}</p>}
@@ -78,6 +81,12 @@ function CodeReviewPage() {
               <option value="javascript">JavaScript</option>
               <option value="typescript">TypeScript</option>
               <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Reviewer
+            <select value={reviewer} onChange={(event) => setReviewer(event.target.value)}>
+              <option value="rule-based">Rule-based (fast, offline)</option>
+              <option value="ai">AI (Gemini)</option>
             </select>
           </label>
           <label>Review title (optional)
@@ -97,7 +106,7 @@ function CodeReviewPage() {
         />
         <div className="code-review-form-footer">
           <small>Maximum 50 KB. Code is not saved in review history.</small>
-          <button type="submit" disabled={reviewing}>{reviewing ? 'Reviewing…' : 'Run review'}</button>
+          <button type="submit" disabled={reviewing}>{reviewing ? (reviewer === 'ai' ? 'AI is reviewing…' : 'Reviewing…') : 'Run review'}</button>
         </div>
       </form>
 
@@ -110,6 +119,7 @@ function CodeReviewPage() {
             </div>
             <strong className="code-review-score">Score {result.summary.score}/100</strong>
           </div>
+          {result.overview && <p className="code-review-overview">{result.overview}</p>}
           <div className="code-review-severity-counts" aria-label="Finding counts by severity">
             {['error', 'warning', 'info'].map((severity) => (
               <span key={severity} className={`severity-badge severity-${severity}`}>
@@ -148,7 +158,7 @@ function CodeReviewPage() {
               <li key={review._id}>
                 <div>
                   <strong>{review.title}</strong>
-                  <small>{review.language} · {review.summary.findings} findings · score {review.summary.score}/100</small>
+                  <small>{review.language}{review.reviewer === 'ai' ? ' · AI' : ''} · {review.summary.findings} findings · score {review.summary.score}/100</small>
                 </div>
                 <button type="button" className="code-review-delete" onClick={() => deleteHistoryItem(review)}>
                   Delete {review.title}

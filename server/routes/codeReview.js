@@ -64,7 +64,7 @@ function createCodeReviewRouter({ jwtSecret, userModel = User, codeReviewModel =
       const reviews = await codeReviewModel.find({ owner: req.user._id })
         .sort({ createdAt: -1 })
         .limit(50)
-        .select('title language summary findings createdAt')
+        .select('title language reviewer summary findings createdAt')
         .lean()
       return res.json({ success: true, reviews })
     } catch (error) {

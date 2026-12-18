@@ -11,8 +11,10 @@ const { createDashboardRouter } = require('./routes/dashboard')
 const { createTeamRouter } = require('./routes/team')
 const { createApiTesterRouter } = require('./routes/apiTester')
 const { createCodeReviewRouter } = require('./routes/codeReview')
+const { createAiRouter } = require('./routes/ai')
+const { createGeminiClient } = require('./services/gemini')
 
-function createApp(config = getConfig(), apiTesterDependencies = {}, codeReviewDependencies = {}) {
+function createApp(config = getConfig(), apiTesterDependencies = {}, codeReviewDependencies = {}, aiDependencies = {}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -37,7 +39,7 @@ app.use(
 )
   app.use((req, res, next) => {
     const limit = req.path.startsWith('/api/api-tester/') ? '768kb'
-      : req.path === '/api/code-review' ? '64kb' : '16kb'
+      : req.path === '/api/code-review' || req.path === '/api/ai/code-review' ? '64kb' : '16kb'
     return express.json({ limit })(req, res, next)
   })
 
@@ -49,6 +51,9 @@ app.use(
   app.use('/api/team', createTeamRouter({ jwtSecret: config.jwtSecret }))
   app.use('/api/api-tester', createApiTesterRouter({ ...apiTesterDependencies, jwtSecret: config.jwtSecret }))
   app.use('/api/code-review', createCodeReviewRouter({ ...codeReviewDependencies, jwtSecret: config.jwtSecret }))
+  const aiClient = aiDependencies.aiClient
+    || createGeminiClient({ apiKey: config.geminiApiKey, model: config.geminiModel })
+  app.use('/api/ai', createAiRouter({ ...aiDependencies, aiClient, jwtSecret: config.jwtSecret }))
 
   app.get('/', (req, res) => {
     res.json({

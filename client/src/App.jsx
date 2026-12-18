@@ -13,6 +13,7 @@ import TeamManagementPage from './TeamManagementPage.jsx'
 import ApiTesterPage from './ApiTesterPage.jsx'
 import CodeReviewPage from './CodeReviewPage.jsx'
 import ProfilePage from './ProfilePage.jsx'
+import AiAssistantPage from './AiAssistantPage.jsx'
 
 const PAGE_TITLES = {
   dashboard: 'Dashboard',
@@ -21,6 +22,7 @@ const PAGE_TITLES = {
   team: 'Team',
   api: 'API Tester',
   review: 'Code Review',
+  ai: 'AI Assistant',
   'admin-users': 'Admin Users',
   'audit-logs': 'Audit Logs',
   profile: 'Profile',
@@ -33,6 +35,7 @@ function NavIcon({ name }) {
     issues: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     team: <><circle cx="9" cy="8" r="3" /><path d="M3.5 19v-1.2A4.8 4.8 0 0 1 8.3 13h1.4a4.8 4.8 0 0 1 4.8 4.8V19z" /><path d="M16 5.4a3 3 0 0 1 0 5.8M17 13a4.8 4.8 0 0 1 3.5 4.6V19" /></>,
     api: <><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></>,
+    ai: <><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /><circle cx="12" cy="12" r="3" /></>,
     review: <><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
     admin: <><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z" /><path d="m9 12 2 2 4-4" /></>,
     audit: <><path d="M5 4h14v17H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
@@ -91,6 +94,7 @@ function Workspace() {
           <a href="#team" aria-current={activePage === 'team' ? 'page' : undefined} onClick={(event) => navigate(event, 'team')}><NavIcon name="team" />Team</a>
           <a href="#api" aria-current={activePage === 'api' ? 'page' : undefined} onClick={(event) => navigate(event, 'api')}><NavIcon name="api" />API Tester</a>
           <a href="#review" aria-current={activePage === 'review' ? 'page' : undefined} onClick={(event) => navigate(event, 'review')}><NavIcon name="review" />Code Review</a>
+          <a href="#ai" aria-current={activePage === 'ai' ? 'page' : undefined} onClick={(event) => navigate(event, 'ai')}><NavIcon name="ai" />AI Assistant</a>
           <a href="#profile" aria-current={activePage === 'profile' ? 'page' : undefined} onClick={(event) => navigate(event, 'profile')}><NavIcon name="profile" />Profile</a>
           {isAdmin && <>
             <p className="sidebar-group-label">ADMIN</p>
@@ -118,6 +122,7 @@ function Workspace() {
         <div className="workspace-content">
           {activePage === 'api' ? <ApiTesterPage />
             : activePage === 'review' ? <CodeReviewPage />
+              : activePage === 'ai' ? <AiAssistantPage />
               : activePage === 'projects' ? <ProjectsPage />
                 : activePage === 'issues' ? <IssuesPage />
                   : activePage === 'team' ? <TeamManagementPage />

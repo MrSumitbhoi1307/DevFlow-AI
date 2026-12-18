@@ -59,6 +59,30 @@ describe('Code Review page', () => {
     }))
   })
 
+  it('sends the code to the AI endpoint when the AI reviewer is selected and shows the overview', async () => {
+    requestMock.mockImplementation(async (path) => {
+      if (path === '/api/code-review/history') return { reviews: [] }
+      if (path === '/api/ai/code-review') return {
+        reviewer: 'ai',
+        overview: 'Looks risky around input handling.',
+        summary: { findings: 1, bySeverity: { info: 0, warning: 1, error: 0 }, score: 92 },
+        findings: [{ rule: 'unvalidated-input', severity: 'warning', line: 2, message: 'Input is not validated.', suggestion: 'Validate with a schema.' }],
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    render(<CodeReviewPage />)
+    fireEvent.change(screen.getByLabelText('Reviewer'), { target: { value: 'ai' } })
+    expect(screen.getByText('AI review (Gemini)')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Code to review'), { target: { value: 'run(req.body)' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Run review' }))
+
+    expect(await screen.findByText('Looks risky around input handling.')).toBeTruthy()
+    expect(screen.getByText('unvalidated-input')).toBeTruthy()
+    expect(requestMock).toHaveBeenCalledWith('/api/ai/code-review', {
+      method: 'POST', body: { language: 'javascript', code: 'run(req.body)' },
+    })
+  })
+
   it('shows a clean result when the reviewer finds no issues', async () => {
     requestMock.mockImplementation(async (path) => {
       if (path === '/api/code-review/history') return { reviews: [] }

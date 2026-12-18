@@ -1,6 +1,6 @@
 # DevFlow AI
 
-DevFlow AI is a developer workflow platform built with the MERN stack. It brings project and issue tracking, team management, an API tester, and a rule-based code review tool into one workspace.
+DevFlow AI is a developer workflow platform built with the MERN stack. It brings project and issue tracking, team management, an API tester, rule-based code review and Google Gemini powered AI tools into one workspace.
 
 ## Key features
 
@@ -16,13 +16,16 @@ DevFlow AI is a developer workflow platform built with the MERN stack. It brings
 - **Profile management:** users can edit their own name and change their password.
 - **API Tester:** signed-in users can send HTTP requests to public destinations and save private request definitions. The server blocks local and private network destinations, validates and pins resolved addresses, does not follow redirects, and limits request time and response size.
 - **Rule-based Code Review:** deterministic checks return findings and history. Submitted source code is neither stored nor executed.
+- **AI Code Review:** choose the “AI (Gemini)” reviewer on the Code Review page for bug, security and maintainability findings with line numbers and fixes. Code is sent to Gemini, never executed and never stored.
+- **AI Bug Analyzer:** pick an issue and get likely causes, ordered fix steps, testing tips and a suggested priority.
+- **AI Task Generator:** describe a goal and get development task suggestions that you can add to the Issue Tracker with one click.
 - **Landing page and responsive workspace:** the client includes a public landing page and a responsive signed-in application shell.
 
 ## Not implemented / planned
 
 - Google or GitHub sign-in, password recovery, and notifications.
 - Pull request or source-control integrations.
-- AI or LLM-based code review. **Code Review is rule-based; it does not call an AI model.**
+- AI issue summaries and a project chat assistant.
 - Project progress charts.
 
 ## Technologies
@@ -82,6 +85,8 @@ Edit server/.env and configure the variables used by the backend:
 | CLIENT_ORIGIN | Allowed browser origin; defaults to http://localhost:5173. |
 | MONGODB_URI | MongoDB connection string; the example targets a local database. |
 | JWT_SECRET | Replace the example with a long random secret of at least 32 characters. |
+| GEMINI_API_KEY | Optional. Google Gemini API key from https://aistudio.google.com/apikey . Without it the AI endpoints return “AI is not configured” and the rest of the app works normally. Keep it only in server/.env. |
+| GEMINI_MODEL | Optional. Defaults to gemini-3.6-flash. |
 
 For example, the copied file contains placeholder values in this shape:
 
@@ -181,6 +186,10 @@ All routes are mounted by the Express app. “Signed in” means a valid Bearer 
 | GET | /api/api-tester/saved | Signed in | List the caller's saved requests |
 | POST | /api/api-tester/saved | Signed in | Save a request for the caller |
 | DELETE | /api/api-tester/saved/:savedRequestId | Signed in; owner only | Delete the caller's saved request |
+| GET | /api/ai/status | Signed in | Whether the server has a Gemini key configured |
+| POST | /api/ai/code-review | Signed in; rate limited | AI code review; saves findings to history |
+| POST | /api/ai/issues/:issueId/analyze | Signed in; issue's project must be visible | AI bug analysis |
+| POST | /api/ai/generate-tasks | Signed in; project must be visible | Suggest development tasks (nothing is saved) |
 | POST | /api/code-review | Signed in; rate limited | Run deterministic rule checks and save the result |
 | GET | /api/code-review/history | Signed in | List the caller's review history |
 | DELETE | /api/code-review/history/:reviewId | Signed in; owner only | Delete the caller's review |

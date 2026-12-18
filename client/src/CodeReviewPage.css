@@ -237,3 +237,9 @@
     flex-direction: column;
   }
 }
+
+.code-review-overview {
+  margin: 12px 0 0;
+  color: #384152;
+  line-height: 1.55;
+}

@@ -26,7 +26,11 @@ function getConfig(env = process.env) {
     throw new Error('CLIENT_ORIGIN must be a valid HTTP(S) origin without a path')
   }
 
-  return { port, mongoUri, jwtSecret, clientOrigin }
+  // The Gemini key is optional: without it every non-AI feature keeps working.
+  const geminiApiKey = env.GEMINI_API_KEY?.trim() || ''
+  const geminiModel = env.GEMINI_MODEL?.trim() || 'gemini-3.6-flash'
+
+  return { port, mongoUri, jwtSecret, clientOrigin, geminiApiKey, geminiModel }
 }
 
 module.exports = { getConfig }
